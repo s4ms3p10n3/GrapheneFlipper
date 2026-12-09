@@ -349,12 +349,12 @@ steps:
       message: "Build with extra apps:"
       document:
         - flipper-z-f7-update-${DRONE_TAG}e.tgz
-
 volumes:
   - name: ccache
     host:
       path: /var/lib/drone/cache/unleashed-ccache
   - name: fbt-toolchain
+    host:
       path: /fbt
   commands:
   - if [ -x /fbt/bin/ccache ]; then /fbt/bin/ccache -V | head -1; exit 0; fi

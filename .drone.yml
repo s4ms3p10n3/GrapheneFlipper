@@ -355,7 +355,7 @@ volumes:
     host:
       path: /var/lib/drone/cache/unleashed-ccache
   - name: fbt-toolchain
-    path: /fbt
+      path: /fbt
   commands:
   - if [ -x /fbt/bin/ccache ]; then /fbt/bin/ccache -V | head -1; exit 0; fi
   - apt-get update -qq

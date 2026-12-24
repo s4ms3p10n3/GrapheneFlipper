@@ -335,6 +335,21 @@ static uint32_t subghz_protocol_keeloq_check_remote_controller(
  */
 static uint8_t subghz_protocol_keeloq_get_btn_code(uint8_t last_btn_code);
 
+/**
+ * Clear the keystore's manufacture name if it points into a string that is about to be freed.
+ * Deserializing a key file makes keystore->mfname point at the instance's manufacture_from_file,
+ * and the keystore belongs to the environment, which outlives the instance.
+ * @param keystore Pointer to a SubGhzKeystore instance
+ * @param manufacture_from_file The instance's manufacture string that is going to be freed
+ */
+static void subghz_protocol_keeloq_release_manufacture_name(
+    SubGhzKeystore* keystore,
+    FuriString* manufacture_from_file) {
+    if(keystore->mfname == furi_string_get_cstr(manufacture_from_file)) {
+        keystore->mfname = "";
+    }
+}
+
 void* subghz_protocol_encoder_keeloq_alloc(SubGhzEnvironment* environment) {
     SubGhzProtocolEncoderKeeloq* instance = subghz_protocol_encoder_common_alloc(
         sizeof(SubGhzProtocolEncoderKeeloq), &subghz_protocol_keeloq, 3, KEELOQ_UPLOAD_FRAME);
@@ -348,6 +363,8 @@ void* subghz_protocol_encoder_keeloq_alloc(SubGhzEnvironment* environment) {
 void subghz_protocol_encoder_keeloq_free(void* context) {
     furi_assert(context);
     SubGhzProtocolEncoderKeeloq* instance = context;
+    subghz_protocol_keeloq_release_manufacture_name(
+        instance->keystore, instance->manufacture_from_file);
     furi_string_free(instance->manufacture_from_file);
     free(instance->encoder.upload);
     free(instance);
@@ -738,14 +755,6 @@ static bool subghz_protocol_keeloq_gen_data(
                                 instance->generic.serial, manufacture_code->key);
                             hop = subghz_protocol_keeloq_common_encrypt(decrypt, man);
                             break;
-                        case KEELOQ_LEARNING_AERF:
-                            man = subghz_protocol_keeloq_common_learning_aerf(
-                                fix, manufacture_code->key);
-                            /* The decoder undoes this with the round-limited variant, so the
-                             * encoder has to use the matching limited encryption. */
-                            hop = subghz_protocol_keeloq_common_encrypt_derived(
-                                decrypt, man, KEELOQ_NL_EXTEND_LIMIT_AERF_ENC);
-                            break;
                         case KEELOQ_LEARNING_JCM_GEN2:
                             man = subghz_protocol_keeloq_common_learning_jcm_gen2(
                                 fix, (uint8_t)instance->generic.seed, manufacture_code->key);
@@ -1116,11 +1125,7 @@ SubGhzProtocolStatus
             ret = SubGhzProtocolStatusErrorParserOthers;
             break;
         }
-        uint8_t key_data[sizeof(uint64_t)] = {0};
-        for(size_t i = 0; i < sizeof(uint64_t); i++) {
-            key_data[sizeof(uint64_t) - i - 1] = (instance->generic.data >> (i * 8)) & 0xFF;
-        }
-        if(!flipper_format_update_hex(flipper_format, "Key", key_data, sizeof(uint64_t))) {
+        if(!subghz_block_generic_update_hex_u64(flipper_format, "Key", instance->generic.data)) {
             FURI_LOG_E(TAG, "Unable to add Key");
             ret = SubGhzProtocolStatusErrorParserKey;
             break;
@@ -1152,6 +1157,8 @@ void* subghz_protocol_decoder_keeloq_alloc(SubGhzEnvironment* environment) {
 void subghz_protocol_decoder_keeloq_free(void* context) {
     furi_assert(context);
     SubGhzProtocolDecoderKeeloq* instance = context;
+    subghz_protocol_keeloq_release_manufacture_name(
+        instance->keystore, instance->manufacture_from_file);
     furi_string_free(instance->manufacture_from_file);
 
     free(instance);
@@ -1658,27 +1665,6 @@ static uint32_t subghz_protocol_keeloq_check_remote_controller_selector(
                 case KEELOQ_LEARNING_MAGIC_SERIAL_TYPE_3:
                     man = subghz_protocol_keeloq_common_magic_serial_type3_learning(
                         fix, manufacture_code->key);
-                    decrypt = subghz_protocol_keeloq_common_decrypt(hop, man);
-                    if(subghz_protocol_keeloq_check_decrypt(instance, decrypt, btn, end_serial)) {
-                        *manufacture_name = furi_string_get_cstr(manufacture_code->name);
-                        keystore->mfname = *manufacture_name;
-                        return decrypt;
-                    }
-                    break;
-                case KEELOQ_LEARNING_AERF:
-                    man = subghz_protocol_keeloq_common_learning_aerf(fix, manufacture_code->key);
-                    decrypt = subghz_protocol_keeloq_common_decrypt_derived(hop, man, 0x240u);
-                    if(subghz_protocol_keeloq_check_decrypt(instance, decrypt, btn, end_serial)) {
-                        *manufacture_name = furi_string_get_cstr(manufacture_code->name);
-                        keystore->mfname = *manufacture_name;
-                        return decrypt;
-                    }
-                    decrypt = subghz_protocol_keeloq_common_decrypt_derived(hop, man, 0x210u);
-                    if(subghz_protocol_keeloq_check_decrypt(instance, decrypt, btn, end_serial)) {
-                        *manufacture_name = furi_string_get_cstr(manufacture_code->name);
-                        keystore->mfname = *manufacture_name;
-                        return decrypt;
-                    }
                     decrypt = subghz_protocol_keeloq_common_decrypt(hop, man);
                     if(subghz_protocol_keeloq_check_decrypt(instance, decrypt, btn, end_serial)) {
                         *manufacture_name = furi_string_get_cstr(manufacture_code->name);

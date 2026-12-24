@@ -1,50 +1,33 @@
 ## Main changes
-- Current API: 88.37
-- Apps: Build tag (**14dec2026**) - **Check out more Apps updates and fixes by following** [this link](https://github.com/xMasterX/all-the-plugins/commits/dev)
-- GUI: Add reusable `WheelInput` big-digit numeric picker module to firmware API
-- SubGHz: Add manual frequency entry in Read Config (Debug) and frequency/modulation editing in Signal Settings
-- SubGHz: Add **PPA** protocol with Add Manually support (56-bit dynamic)
-- SubGHz: Add Manually: add **KL: Pecinin**, **KL: Rosh** and **KL: Rossi** (moved to Gate Openers in the supported systems list)
-- SubGHz: Add Manually: **Security+2.0** no longer reports success when the key could not be created
-- SubGHz: Add Manually: key generators no longer crash if the protocol transmitter can't be created, and no longer leave a freed transmitter behind (by @kwaadrat | PR #1251 | Fixes #1160)
-- NFC: Stop Opal, Myki and ITSO parsers crashing on a DESFire file that was not read (#1255) (by @Endika | PR #1255)
-- NFC: Stop the SmartRider parser crashing on a concession type it has no name for (by @Endika | PR #1256)
-- NFC: Stop the NDEF parser crashing on a SLIX card with no data to read (by @Endika | PR #1260)
-- SubGHz: Fix Signal Settings plugin failing to load ("Settings plugin is missing or outdated") by exporting `subghz_save_to_file` in the SubGHz app API
-- NFC: **Fix "Lost the tag!" during MIFARE Classic reads when the card only recovers after being lifted** (by @mishamyte | PR #1257)
-- NFC: **Fix "Don't move" lasting ~8 s on MIFARE Classic reads, and Bip cards never reaching their parser's read** (by @mishamyte | PR #1258)
-- NFC: **Speed up MIFARE Classic reads when a key is wrong: a rejected key is tried once per sector, not on every block** (by @mishamyte | PR #1261 | Closes #1259)
-- Desktop: **Free 12 KB of flash by loading the level-up animations from the SD card** (by @mishamyte | PR #1263 | Closes #1262)
-- Desktop: **Consolidated Quick Settings panel on Up** - replaces the old lock menu with a single screen featuring direct Brightness and Volume sliders alongside `BT`, `Dummy`, `Vibro`, `Mute`, `Left`/`Right` hand, and `Stealth` toggles (by @ANTONiO-eagle | PR #1225)
-- NFC: **Fix MIFARE Classic emulation reads failing on the first try: encrypted replies are no longer cut short** (by @mishamyte | PR #1269 | Fixes #1267)
-- NFC: **Save emulation sessions as Proxmark3 `.trace` files, including the reader frames the card leaves unanswered (HALT or REQA to a halted card, 40(7) probes)** (NFC > Debug > Emu Trace, while Debug is on) (by @mishamyte | PR #1266, #1274, #1277 | Closes #1265, #1273, #1276)
-- NFC: **Fix card emulation not being heard by some readers on some Flippers: softer load modulation** (by @mishamyte | PR #1272 | Fixes #1270)
-- NFC: **Fix FeliCa emulation leaving the NFC chip on factory defaults until reboot** (by @mishamyte | PR #1272 | Fixes #1271)
-- NFC: **Fix `loader close` rebooting the Flipper while NFC emulates, reads a card or extracts MFC keys** (by @mishamyte | PR #1287 | Fixes #1268)
-- BLE: Export GATT client procedures to apps (by @jgalea | PR #1228)
-- CLI: **Fix the USB link taking nothing more until a replug when a host sends data while DTR is low** (by @mishamyte | PR #1284)
-- NFC: **MIFARE Classic emulation saves MFKey nonces for the plain auths a reader makes with keys the dump lacks** (to .mfkey32.log when emulation stops; MFKey needs two tries per key); a companion app can ask over RPC (DataExchange "mfc_emulation_log") for an emulation's nonces, and how many of the reader's auths each sector key passed, failed or failed nested, in .mfc_emulation.log instead (by @mishamyte | PR #1285)
-- NFC: **A companion app can follow a MIFARE Classic emulation's reader auths as they happen, and read the UID, ATQA and SAK of a card held to the Flipper, over RPC** (DataExchange "mfc_emulation_live" and "read_uid") (by @mishamyte | PR #1285)
-- NFC: **MIFARE Classic emulation can send weak, static or static encrypted nonces** (NFC > Settings > MFC PRNG; Hard stays the default) (by @mishamyte | PR #1286)
-- NFC: **A non-default MFC PRNG also shows in Extract MFC Keys and in emulation a mobile or companion app starts**, so a forgotten setting is not mistaken for the card (by @mishamyte | PR #1288)
-- Apps: **Fix `loader close` rebooting the Flipper, leaving hardware on or losing a setting in LF RFID, Infrared, Remote Analyzer, Sub-GHz, Sub-GHz Remote, GPIO, iButton, T5577, SIM800 and Bluetooth Remote**; `scene_manager_stop()` now empties the scene stack, so apps can also call it after `view_dispatcher_run()` (by @mishamyte | PR #1290 | Fixes #1289)
-- SubGHz: Fix **Nero Radio** 56-bit static encoder timings (`4800` baud `208/416 us`, `6 ms` gap, `6` repeats)
-- SubGHz: Restore configured Read frequency and modulation when returning from signal info screen
-- SubGHz: Show signal number before received time in Read list (`1. 15:00:01`)
-- SubGHz: Switch between Read list signals with Up/Down in signal info screen
-- SubGHz: Add **Holtek HT6P20B** 28-bit static protocol (also covers PPA Static) with custom buttons and Add Manually support
-- SubGHz: Show serial and button (`Sn/Btn`) instead of raw key for dynamic protocols and **CAME TWEE** in Read list (with `..` cutoff, `Received at` timestamp, and CAME TWEE burst deduplication)
-- System: Detailed file naming now follows System > Date Format (`DD_MM_YYYY`, `MM_DD_YYYY`, `YYYY_MM_DD`)
-- SubGHz: Add Manually now uses the protocol name prefix when Protocol Names is enabled
-- BadUSB: `DUCKY_LANG` now supports case-insensitive short layout aliases (`us`, `uk`, `de`, `fr`, `es`, `it`, `jp`, etc.), errors on invalid/missing layouts instead of falling back to `en-US`, and no longer rejects non-ASCII `STRING` lines
-- SubGHz: **Nero Radio** static 56/57-bit: add CRC-16 support, hold-counter simulation while held, custom/editable buttons, and Add Manually (`434.42 AM650`)
+- Current API: 88.42
+- Apps: Build tag (**24dec2026p2**) - **Check out more Apps updates and fixes by following** [this link](https://github.com/xMasterX/all-the-plugins/commits/dev)
+- iButton: **Fix some RW1990.1 blanks never getting written: Write ID stayed on "Writing ID" when the blank reset mid-write** (by @mishamyte | PR #1314, #1325 | Fixes #1143)
+- Main Menu: **Add optional Snowfall holiday style plugin with falling snow, twinkling garland, tree, gifts and app icons** (Settings > Main Menu > Style) (by @ANTONiO-eagle | PR #1315)
+- iButton: **Erase TM01x blanks locked as Cyfral or Metakom (Extra Actions > Erase TM01x)** (by @mishamyte | PR #1316, #1318, #1319, #1320)
+- iButton: **Write DS1990 keys onto Arctic Bear blanks** (by @mishamyte | PR #1317)
+- iButton: **Write Cyfral and Metakom keys onto RW057CM blanks, and Cyfral keys onto RW057C+ and RW23 blanks** (by @mishamyte | PR #1321, #1331)
+- iButton: **Write generic Dallas keys (unknown family codes) onto TM01x blanks** (by @mishamyte | PR #1322)
+- iButton: **Rework blank type handling, take only the memory a key needs, stop DS1996 reads and Write Copy from freezing the system, and never show the previous key as a new read** (by @mishamyte | PR #1325 | Closes #1324)
+- iButton: **Read Dallas keys that do not answer Search ROM** (by @mishamyte | PR #1328 | Fixes #1327)
+- Desktop: **Add three dolphin animations: door reader and Miata at the gate (levels 2-3), bolt thrown in the Zone (level 3)** (by @mishamyte | PR #1329)
+- NFC: **Fix EMV tags shorter than expected being read past their end** (by @Endika & @mishamyte | PR #1334)
+- NFC: **Fix endless EMV reads, an empty card shown when the first command fails, and transaction fields running together** (by @mishamyte | PR #1336 | Fixes #1335)
+- NFC: **Fix crashes on empty card replies and on saving some DESFire cards, DESFire cards opening with missing data after losing contact, and bank cards opening without a number when lost at the start of a read** (by @mishamyte | PR #1340 | Fixes #1337, #1338 & #1339)
+- NFC: **Fix `nfc dump` in the CLI rebooting on bank cards and Texkom keys, and read the contents of DESFire record files** (by @mishamyte | PR #1347 | Fixes #1345 & #1346)
+- NFC: **Fix `nfc dump` in the CLI always failing on ISO15693 tags other than SLIX and showing no error when the file cannot be saved, small card files shown as saved when the SD card is full, and the app getting stuck after a failed save** (by @mishamyte | PR #1350 | Fixes #1348 & #1349)
+- Desktop: **Keep the built-in TV animation out of the draw while the SD card has animations for the current mood and level, so it is no longer mixed into custom playlists** (by @mishamyte | PR #1351 | Fixes #1264)
+- SubGHz: **Free 8 KB of RAM when Bin RAW is switched off in Read (unless old signals are deleted automatically), vibrate when Bin RAW is on but there is no memory to capture** (by @mishamyte | PR #1352 | Fixes #1323)
+- SubGHz: **Fix a possible crash when leaving Frequency Analyzer right after saving a frequency** (by @jtpydk5gyh-alt | PR #1342)
+- NFC: **Answer readers up to 19 us sooner in emulation, by dropping a chip read on every NFC event whose result was never used** (by @mishamyte | PR #1356 | Fixes #1279)
+- HID: **Vibrate once when USB Keyboard & Mouse or Bluetooth Remote fails to send a report** (by @jtpydk5gyh-alt | PR #1344)
+- HID: **Fix keys and mouse buttons staying pressed after Push To Talk and BadUSB, Push To Talk showing the wrong mute state, and wrong Bluetooth HID Information** (by @mishamyte | PR #1360 | Fixes #1357)
+- NFC: **Fix supported card parsers missing when another file, such as `.DS_Store`, is in their folder** (by @mishamyte | PR #1360 | Fixes #1358)
+- Apps: **`Remote Analyzer` - add option to save decoded keys as `.sub` files**
+- SubGHz: **Add dedicated AERF rolling-code protocol (69-bit KeeLoq HCS362, `433.92 MHz` `AM650`) with decode, TX and Add Manually support (Otros, Otros2, Collbaix, Hy-dom, Medva, Motorgate, Sabutom, Temp, VDS, or custom installer byte), replacing the generic KeeLoq AERF learning mode** (by @CamiAlfa & @xMasterX | PR #1330)
 ## Other changes
-- NFC: **RPC exit answers once emulation has saved its files (the shadow and .mfc_emulation.log), so a companion app can read them right after** (by @mishamyte | PR #1285)
-- OFW: NFC: emit genuine-NXP CL1 SAK `0x24` for 7-byte UID DESFire tag emulation
-- OFW: NFC CLI: stop pending `raw -k` poller before `field` takes the HAL, preventing a reboot
-- OFW: CLI: reset cursor position after submitting a whitespace-only line
-- OFW: FuriHal: RTC: keep the running second on boot instead of resetting it
-- OFW: FatFs: store `seconds / 2` in `get_fattime()` to fix SD card file modification timestamps
+- System: **Expand random name generator with more words and themed pairs**
+- System: **Report a plugin folder that cannot be opened as an error, and skip plugins without an entry point instead of crashing on them** (by @jtpydk5gyh-alt | PR #1341)
+- Docs: **Add iButton blank compatibility and TM01x erase guide ([iButtonBlanks.md](https://github.com/DarkFlippers/unleashed-firmware/blob/dev/documentation/iButtonBlanks.md))** (by @mishamyte | PR #1333)
 <br><br>
 
 ----

@@ -19,15 +19,11 @@ uint32_t st25r3916_get_irq(const FuriHalSpiBusHandle* handle) {
 
     uint8_t irq_regs[4] = {};
     uint32_t irq = 0;
-    st25r3916_read_burst_regs(handle, ST25R3916_REG_IRQ_MASK_MAIN, irq_regs, 4);
-    // FURI_LOG_I(
-    //     "Mask Irq", "%02X %02X %02X %02X", irq_regs[0], irq_regs[1], irq_regs[2], irq_regs[3]);
     st25r3916_read_burst_regs(handle, ST25R3916_REG_IRQ_MAIN, irq_regs, 4);
     irq = (uint32_t)irq_regs[0];
     irq |= (uint32_t)irq_regs[1] << 8;
     irq |= (uint32_t)irq_regs[2] << 16;
     irq |= (uint32_t)irq_regs[3] << 24;
-    // FURI_LOG_I("iRQ", "%02X %02X %02X %02X", irq_regs[0], irq_regs[1], irq_regs[2], irq_regs[3]);
 
     return irq;
 }
@@ -68,7 +64,11 @@ bool st25r3916_read_fifo(
              ST25R3916_REG_FIFO_STATUS2_fifo_lb_shift);
 
         if(bytes == 0) break;
-        if(bytes > buff_size) break;
+        if(bytes > buff_size) {
+            // Drop a frame too long for buff: left in the FIFO, it could break the next read
+            st25r3916_direct_cmd(handle, ST25R3916_CMD_CLEAR_FIFO);
+            break;
+        }
 
         st25r3916_reg_read_fifo(handle, buff, bytes);
 

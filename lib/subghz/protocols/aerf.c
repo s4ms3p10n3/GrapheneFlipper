@@ -363,13 +363,7 @@ static bool subghz_protocol_encoder_aerf_get_upload(SubGhzProtocolEncoderAERF* i
     subghz_block_generic_global_button_override_get(&btn);
     btn &= 0xFu;
 
-    if(!subghz_block_generic_global_counter_override_get(&instance->generic.cnt)) {
-        int32_t mult = furi_hal_subghz_get_rolling_counter_mult();
-        if(mult <= 0) mult = 1;
-        instance->generic.cnt = (instance->generic.cnt + (uint32_t)mult) & 0xFFFFu;
-    } else {
-        instance->generic.cnt &= 0xFFFFu;
-    }
+    subghz_block_generic_step_counter(&instance->generic.cnt, 0xFFFF);
 
     const uint32_t new_fix = ((uint32_t)btn << 28) | instance->generic.serial;
     const uint32_t plain = ((uint32_t)btn << 28) | ((uint32_t)rec.ovr << 26) |

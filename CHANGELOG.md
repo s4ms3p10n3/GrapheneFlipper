@@ -1,6 +1,6 @@
 ## Main changes
 - Current API: 88.42
-- Apps: Build tag (**25dec2026**) - **Check out more Apps updates and fixes by following** [this link](https://github.com/xMasterX/all-the-plugins/commits/dev)
+- Apps: Build tag (**25dec2026p2**) - **Check out more Apps updates and fixes by following** [this link](https://github.com/xMasterX/all-the-plugins/commits/dev)
 - iButton: **Fix some RW1990.1 blanks never getting written: Write ID stayed on "Writing ID" when the blank reset mid-write** (by @mishamyte | PR #1314, #1325 | Fixes #1143)
 - Main Menu: **Add optional Snowfall holiday style plugin with falling snow, twinkling garland, tree, gifts and app icons** (Settings > Main Menu > Style) (by @ANTONiO-eagle | PR #1315)
 - iButton: **Erase TM01x blanks locked as Cyfral or Metakom (Extra Actions > Erase TM01x)** (by @mishamyte | PR #1316, #1318, #1319, #1320)
@@ -35,6 +35,40 @@
 - SubGHz: **Fix Edit Counter and Edit Button in Signal Settings writing wrong values: the old button or the one of the previous file came back, CAME Atomo got a wrong button, a Hay21 counter changed the serial, and the counter was ignored with `Counter Incr.` set to `OFEX`** (by @mishamyte | PR #1369 | Fixes #1368)
 - SubGHz: **Signal Settings refuses button `F` for BFT, Erreka, Dea Mio and Aprimatic: it is the programming button, and it replaced the rolling code in the file. An arrow key in Emulate still sends it** (by @mishamyte | PR #1369)
 - SubGHz: **Fix Emulate and the signal info after Decode RAW still sending after you leave them with a button held. Emulate could also save the arrow button to the file, or the programming frame of BFT and others over the rolling code. CLI and JS sends do not run forever anymore after the phone disconnected with its button held** (by @mishamyte | PR #1369)
+- SubGHz: **Rename AERF protocol to `HCS362` (Add Manually kept as `AERF`), show decrypted `Hop:` when decoded, display custom installer bytes as `AERF [XX]`, save `Manufacture` in `.sub` files, and strip the button nibble from `Fix` in Read list**
+- SubGHz: **Allow exiting SubGHz Emulate (Transmitter) with a short Back press as well as a long press**
+- SubGHz: **Use dedicated `{0x2, 0x4, 0x9, 0xD, 0xB}` custom button map for KeeLoq `NICE_Smilo`**
+- SubGHz: **Fix `subghz tx_from_file` in the CLI rebooting the Flipper when the file has a protocol the firmware does not know or can only receive (iDo)** (by @mishamyte | PR #1371)
+- SubGHz: **Fix 5V turning on and staying on once USB is unplugged, after `subghz tx_from_file` in the CLI failed with an external module** (by @mishamyte | PR #1371 | Fixes #1372)
+- SubGHz: **Fix a failed Send in Decode RAW starting to receive, which added live signals to the decoded list** (by @mishamyte | PR #1375 | Fixes #1373)
+- RFID: **Fix the T5577 app showing and setting a wrong bit rate for extended mode configurations, such as Keri** (by @mishamyte | PR #1375 | Fixes #1374)
+- SubGHz: **Add Manually: Honeywell 5834-4 alarm fob on `345 MHz`, one file per button (Arm Away, Arm Stay, Disarm, Panic), serials above `FFFFF` are refused** (by @mishamyte & @csptechnologies | PR #1376 & #1378 | Closes #1015)
+- RFID: **Read and Add Manually: HID Corporate 1000 48-bit cards (`Corp1000-48`), and facility code and card number of HID cards no longer cut in the middle of a number** (by @mishamyte | PR #1377 | Closes #1203)
+- NFC: **MIFARE Ultralight AES cards with Random ID: emulation shows a new ID at every power-up and hides the real UID and signature until authentication, and `Reveal Real UID` saves the real signature** (by @mishamyte | PR #1380 | Closes #1311)
+- SubGHz: **Fix Add Manually [Advanced] rebooting the Flipper on BelKorn when the serial is saved, and showing its serial in the wrong order** (by @mishamyte | PR #1382 | Fixes #1381)
+- SubGHz: **Fix Add Manually reversing the counter and the seed when you go Back and return to them** (by @mishamyte | PR #1384 | Fixes #1383)
+- NFC: **Free 480 bytes of flash in the MIFARE Ultralight reader** (by @mishamyte | PR #1385)
+- NFC: **Fix the NDEF parser hanging or rebooting on some tags, show Bluetooth tags of real devices with the MAC in the right order, texts with any language code, and sectors 17 to 39 of MIFARE Classic 4K** (by @mishamyte | PR #1387 | Fixes #1386)
+- NFC: **Fix wrong balances, dates, numbers and missing line breaks in the parsers of Troika, Social Moscow, ITSO, Clipper, Plantain, SZPPK, SevPPK, SKPPK, EMV and other cards, and reads outside the data in four of them** (by @mishamyte | PR #1389 | Fixes #1388)
+- NFC: **Show the brushing time of Philips Sonicare heads, fix wrong data in the parsers of Umarsh, Zolotaya Korona and CharlieCard, and stop the Umarsh and CSC parsers from claiming other cards** (by @mishamyte | PR #1391 | Fixes #1390)
+- NFC: **Read all sectors of Troika + Plantain (Podorozhnik) cards and show both halves instead of only the Troika one, and show the last digit of the Plantain number** (by @mishamyte | PR #1394 | Fixes #1393)
+- System: **Installing an update with the extra apps takes about 25% less time (4:42 instead of 6:14 on a SanDisk 32 GB card)** (by @mishamyte | PR #1392)
+- System: **Fix the retry after a failed SD card write losing the data on some cards** (by @mishamyte | PR #1392)
+- Settings: **Storage > Benchmark SD Card also checks the card: it writes 4 MB, reads it back and shows `OK`, `Slow mode` (the card cannot do fast writes) or an error** (by @mishamyte | PR #1392)
+- SubGHz: **Refuse a serial, button or counter that does not fit in the frame in Add Manually [Advanced], instead of saving a remote with other values** (by @mishamyte | PR #1396 | Fixes #1395)
+- JS: **Add the `rtc` module, so scripts can read the current date and time** (by @mishamyte | PR #1397 | Closes #1379)
+- JS: **Add the `rfid` and `ibutton` modules, so scripts can read, write, emulate and save RFID tags and iButton keys** (by @mishamyte | PR #1399 | Closes #906)
+- JS: **Fix reboots when infrared is sent while PWM runs on pin PA7, and when `pwmStop()` is called without a running PWM** (by @mishamyte | PR #1399)
+- iButton: **Fix a key reported as saved when the SD card is full** (by @mishamyte | PR #1399)
+- JS: **Add the `nfc` module, so scripts can read, emulate and save NFC cards** (by @mishamyte | PR #1400 | Closes #1398)
+- JS: **Fix scripts hanging when `subghz` is used while `spi` holds the bus** (by @mishamyte | PR #1400)
+- NFC: **Fix FeliCa Lite emulation answering block 0xA0 with memory outside the card data** (by @mishamyte | PR #1402 | Fixes #1401)
+- NFC: **Fix a reboot when a reader writes to an emulated FeliCa Lite card that has a reserved value in MC[2]** (by @mishamyte | PR #1404 | Fixes #1403)
+- NFC: **Fix reboots when a reader writes to the REG block of an emulated FeliCa Lite card with a 3-byte list element, or asks for the systems of an emulated card with 58 or more of them** (by @mishamyte | PR #1407 | Fixes #1405 & #1406)
+- NFC: **Fix emulated FeliCa Lite-S cards refusing correctly signed writes to all blocks except STATE** (by @mishamyte | PR #1409 | Fixes #1408)
+- NFC: **Calculate the MAC block (0x81) of emulated FeliCa Lite cards, so readers that log in with it accept them** (by @mishamyte | PR #1411 | Fixes #1410)
+- NFC: **Fix the time of encrypted MIFARE Classic replies in emulation traces, which was off by up to 370 fc, depending on the firmware build** (by @mishamyte | PR #1413 | Fixes #1412)
+- System: **Fix threads waking up to 1 ms late while an app runs. In NFC emulation this delayed about 1 in 300 replies and made some reads fail** (by @mishamyte | PR #1419 | Fixes #1415, Closes #1414)
 - OFW: LFRFID: add `AVID` protocol for AVID encrypted pet tags (read, emulate, T5577 write)
 ## Other changes
 - System: **Expand random name generator with more words and themed pairs**

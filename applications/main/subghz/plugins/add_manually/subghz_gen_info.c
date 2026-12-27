@@ -994,7 +994,7 @@ void subghz_scene_set_type_fill_generation_infos(GenInfo* infos_dest, SetType ty
             .type = GenPhoenixV2,
             .mod = "AM650",
             .freq = 433920000,
-            .phoenix_v2.serial = (key & 0x0FFFFFFF) | 0xB0000000,
+            .phoenix_v2.serial = (key & 0x0FFFFFF0) | 0xB0000000,
             .phoenix_v2.cnt = 0x025D};
         break;
     case SetTypeProteco:
@@ -1057,6 +1057,14 @@ void subghz_scene_set_type_fill_generation_infos(GenInfo* infos_dest, SetType ty
             .aerf.cnt = 0x03,
             .aerf.installer_byte = 0x00,
             .aerf.custom_byte = false};
+        break;
+    case SetTypeHoneywell5834:
+        gen_info = (GenInfo){
+            .type = GenHoneywell,
+            .mod = "AM650",
+            .freq = 345000000,
+            // the button comes from the menu in the button scene
+            .honeywell.serial = key & 0x000FFFFF};
         break;
     default:
         furi_crash("Not implemented");

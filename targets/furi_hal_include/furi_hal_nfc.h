@@ -478,7 +478,7 @@ uint32_t furi_hal_nfc_get_irq_timestamp(void);
  * Takes effect at the next activation, once the chip has finished anticollision, and is
  * removed again on sleep or idle, so the automatic collision resolution keeps checking parity
  * itself. Not applied when a WUPA woke the chip from HALT (Active*): there the chip goes deaf
- * after the first transparent TX until the field drops. Experimental.
+ * after the first transparent TX until the field drops.
  *
  * @param[in] enable true to keep the parity bits in the received data.
  */
@@ -536,6 +536,15 @@ FuriHalNfcError furi_hal_nfc_iso14443a_listener_tx_custom_parity(
  * @return FuriHalNfcError
 */
 FuriHalNfcError furi_hal_nfc_iso15693_listener_tx_sof(void);
+
+/** Get the time of the last frame received in ISO15693 listener mode
+ *
+ * The frame is decoded in software: no NFC IRQ marks its edges.
+ *
+ * @param[out] start DWT cycle counter value when the frame started.
+ * @param[out] end DWT cycle counter value when the frame ended.
+*/
+void furi_hal_nfc_iso15693_listener_get_rx_time(uint32_t* start, uint32_t* end);
 
 /** Set ISO15693 parser mode to autodetect
  *
